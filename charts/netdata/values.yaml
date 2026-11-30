@@ -1043,8 +1043,6 @@ netdataOpentelemetry:
           cgroups = no
           enable running new plugins = no
           otel = yes
-          otel-signal-viewer = yes
-          journal-viewer = yes
           slabinfo = no
           perf = no
           go.d = yes
@@ -1070,8 +1068,11 @@ netdataOpentelemetry:
       enabled: true
       path: /etc/netdata/otel.yaml
       data: |
-        endpoint:
-          path: {{ printf "\"0.0.0.0:%v\"" .Values.netdataOpentelemetry.service.port }}
+        receivers:
+          otlp:
+            protocols:
+              grpc:
+                endpoint: {{ printf "\"0.0.0.0:%v\"" .Values.netdataOpentelemetry.service.port }}
         logs:
           retention:
             default:
