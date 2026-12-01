@@ -3,6 +3,41 @@ entries:
   netdata:
   - apiVersion: v2
     appVersion: v2.13.0
+    created: "2026-12-01T16:40:39.701215163Z"
+    dependencies:
+    - alias: otel-collector
+      condition: otel-collector.enabled
+      name: opentelemetry-collector
+      repository: https://open-telemetry.github.io/opentelemetry-helm-charts
+      version: 0.144.0
+    description: 'Netdata, full-stack observability: the AI SRE that learns your stack!'
+    digest: 047ea15474f6ca112a338ea3e688b094fe96e04a60ccb743b697d110707c83a9
+    home: https://netdata.cloud/
+    icon: https://netdata.github.io/helmchart/logo.png
+    keywords:
+    - observability
+    - monitoring
+    - full-stack-observability
+    - ai-sre
+    - kubernetes
+    - opentelemetry
+    - metrics
+    - logs
+    - alerting
+    - anomaly-detection
+    maintainers:
+    - email: cloud-sre@netdata.cloud
+      name: Netdata Cloud SRE team
+    name: netdata
+    sources:
+    - https://github.com/netdata/helmchart
+    - https://github.com/netdata/netdata
+    type: application
+    urls:
+    - https://github.com/netdata/helmchart/releases/download/netdata-3.7.183/netdata-3.7.183.tgz
+    version: 3.7.183
+  - apiVersion: v2
+    appVersion: v2.13.0
     created: "2026-11-20T09:43:18.292498928Z"
     dependencies:
     - alias: otel-collector
@@ -5291,4 +5326,4 @@ entries:
     urls:
     - https://github.com/netdata/helmchart/releases/download/netdata-2.0.13/netdata-2.0.13.tgz
     version: 2.0.13
-generated: "2026-11-20T09:43:18.292963499Z"
+generated: "2026-12-01T16:40:39.70203294Z"
