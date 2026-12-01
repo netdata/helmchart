@@ -22,18 +22,8 @@ image:
   pullPolicy: Always
 
 sd:
-  image:
-    # -- Container image repository
-    # @section -- Service Discovery
-    repository: netdata/agent-sd
-    # -- Container image tag
-    # @section -- Service Discovery
-    tag: v0.2.10
-    # -- Container image pull policy
-    # @section -- Service Discovery
-    pullPolicy: Always
   child:
-    # -- Add service-discovery sidecar container to the netdata child pod definition
+    # -- Enable Kubernetes service discovery on each Netdata child
     # @section -- Service Discovery
     enabled: true
     configmap:
@@ -51,16 +41,6 @@ sd:
         # -- Value to use for child service-discovery configuration generation
         # @section -- Service Discovery
         value: {}
-    # -- Child service-discovery container CPU/Memory resource requests/limits
-    # @default -- See values.yaml for defaults
-    # @section -- Service Discovery
-    resources:
-      limits:
-        cpu: 50m
-        memory: 150Mi
-      requests:
-        cpu: 50m
-        memory: 100Mi
 
 initContainersImage:
   # -- Init containers' image repository

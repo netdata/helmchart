@@ -35,12 +35,7 @@ data:
       {{- else if .value }}
         {{- toYaml .value | nindent 4 }}
       {{- else }}
-        {{- if .file }}
-          {{- $.Files.Get .file | nindent 4 }}
-        {{- else }}
-          {{- $configFile := ternary "sdconfig/child.yml" "sdconfig/k8s.yml" (eq (include "netdata.verLess22" $) "true") }}
-          {{- $.Files.Get $configFile | nindent 4 }}
-        {{- end }}
+        {{- $.Files.Get (default "sdconfig/k8s.yml" .file) | nindent 4 }}
       {{- end}}
     {{- end}}
 {{- end }}
