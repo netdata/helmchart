@@ -4,3 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: helm
+    directory: /charts/netdata
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: opentelemetry-collector
