@@ -31,3 +31,45 @@ exiled-tapir-nginx-ingress-controller        LoadBalancer   10.98.132.169    <pe
   echo "Visit http://127.0.0.1:8080 to use your application"
   kubectl port-forward $POD_NAME 8080:80
 {{- end }}
+{{- if .Values.netdataOpentelemetry.enabled }}
+{{- $config := get (.Values.netdataOpentelemetry.configs | default dict) "otel" }}
+{{- if kindIs "map" $config }}
+{{- if $config.enabled }}
+{{- $otel := tpl $config.data . | fromYaml }}
+{{- $tag := tpl .Values.image.tag . }}
+{{- /* Agent images older than v2.13.0 read only the former otel.yaml layout. */}}
+{{- $oldAgent := regexMatch `^v?(0|1|2\.([0-9]|1[0-2]))(\.|$)` $tag }}
+{{- $removedLogs := list "size_of_journal_file" "entries_of_journal_file" "duration_of_journal_file"
+    "number_of_journal_files" "size_of_journal_files" "duration_of_journal_files" "store_otlp_json" }}
+{{- $removedMetrics := list "print_flattened" "buffer_samples" "throttle_charts" }}
+{{- $removedOptions := list }}
+{{- range $section, $keys := dict "logs" $removedLogs "metrics" $removedMetrics }}
+{{- $options := get $otel $section }}
+{{- if kindIs "map" $options }}
+{{- range $keys }}
+{{- if hasKey $options . }}
+{{- $removedOptions = append $removedOptions (printf "%s.%s" $section .) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- if $oldAgent }}
+{{- if hasKey $otel "receivers" }}
+
+WARNING: netdata-otel uses image tag {{ $tag }}. The receivers section in otel.yaml requires Netdata Agent v2.13.0 or newer.
+Upgrade the image or see https://github.com/netdata/helmchart/blob/master/UPGRADE.md for a compatible override.
+{{- end }}
+{{- else if $removedOptions }}
+
+WARNING: netdata-otel's otel.yaml sets {{ join ", " $removedOptions }}, which current Netdata Agents no longer support.
+On Agent v2.13.0 the otel plugin will not start, and nothing will listen on the OTLP service port ({{ .Values.netdataOpentelemetry.service.port }}).
+Agent builds that include https://github.com/netdata/netdata/pull/24907 (merged after v2.13.0) ignore these keys and use their defaults instead.
+See https://github.com/netdata/helmchart/blob/master/UPGRADE.md and https://learn.netdata.cloud/docs/opentelemetry/opentelemetry-plugin-reference
+{{- else if hasKey $otel "endpoint" }}
+
+NOTE: The top-level endpoint section in netdata-otel's otel.yaml is deprecated since Netdata Agent v2.13.0, where it still works.
+Migrate to receivers.otlp.protocols.grpc (see https://github.com/netdata/helmchart/blob/master/UPGRADE.md).
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

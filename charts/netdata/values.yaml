@@ -1023,8 +1023,6 @@ netdataOpentelemetry:
           cgroups = no
           enable running new plugins = no
           otel = yes
-          otel-signal-viewer = yes
-          journal-viewer = yes
           slabinfo = no
           perf = no
           go.d = yes
@@ -1049,9 +1047,14 @@ netdataOpentelemetry:
     otel:
       enabled: true
       path: /etc/netdata/otel.yaml
+      # This data block requires Netdata Agent v2.13.0+. For an older image.tag, replace the entire
+      # block with configuration supported by that Agent, such as `endpoint.path` on v2.12.3.
       data: |
-        endpoint:
-          path: {{ printf "\"0.0.0.0:%v\"" .Values.netdataOpentelemetry.service.port }}
+        receivers:
+          otlp:
+            protocols:
+              grpc:
+                endpoint: {{ printf "\"0.0.0.0:%v\"" .Values.netdataOpentelemetry.service.port }}
         logs:
           retention:
             default:

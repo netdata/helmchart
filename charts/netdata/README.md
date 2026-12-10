@@ -2307,6 +2307,17 @@ option. If you already run a log pipeline (Fluent Bit, Vector, an existing Colle
 OTLP-capable agent), leave `otel-collector` disabled and point that pipeline's OTLP exporter at
 the `netdata-otel` service on port `4317` instead.
 
+> **Agent version**
+>
+> The default `netdataOpentelemetry.configs.otel.data` uses `receivers.otlp.protocols.grpc`, which
+> requires Netdata Agent v2.13.0 or newer. If you pin `image.tag` to an older Agent, replace the
+> entire block with configuration that version supports, such as `endpoint.path` on v2.12.3. If
+> the Agent rejects the file, the `otel` plugin fails to start and nothing listens on the OTLP
+> service port (`4317` by default). The pod can still report Ready. See
+> [UPGRADE.md](https://github.com/netdata/helmchart/blob/master/UPGRADE.md) for the key mapping and an
+> example override for v2.12.3. See the
+> [OpenTelemetry plugin reference](https://learn.netdata.cloud/docs/opentelemetry/opentelemetry-plugin-reference).
+
 **Log flow:**
 
 ```
@@ -2322,7 +2333,7 @@ netdata-otel:4317  →  stored and shown in the Netdata UI
 #### Securing the endpoint with TLS
 
 By default the `netdata-otel` receiver listens on port `4317` in **plaintext** — TLS is **disabled**
-(`tls_cert_path`, `tls_key_path`, and `tls_ca_cert_path` are unset in
+(the `receivers.otlp.protocols.grpc.tls` settings are unset in
 `netdataOpentelemetry.configs.otel.data`). The steps below turn it on with a self-signed
 certificate. TLS affects **both sides**: the receiver must serve the certificate, and every client
 (including the bundled `otel-collector`) must be switched to TLS, or it will stop delivering data.
@@ -2345,7 +2356,7 @@ kubectl create secret tls netdata-otel-tls \
 
 **3. Mount the secret into the receiver and point the config at it.** The certificate paths live
 inside `netdataOpentelemetry.configs.otel.data`, which is a single block — supply it in full with
-the two `tls_*_path` values filled in (keep the `metrics` and `logs` sections in sync with the
+`cert_file` and `key_file` filled in (keep the `logs` and `traces` sections in sync with the
 chart's `values.yaml`). Mounting the secret alone does nothing until these paths are set:
 
 ```yaml
@@ -2361,24 +2372,22 @@ netdataOpentelemetry:
   configs:
     otel:
       data: |
-        endpoint:
-          path: "0.0.0.0:4317"
-          tls_cert_path: /etc/netdata/otel-certs/tls.crt
-          tls_key_path: /etc/netdata/otel-certs/tls.key
-          tls_ca_cert_path: null
-        metrics:
-          print_flattened: false
-          buffer_samples: 10
-          throttle_charts: 100
-          chart_configs_dir: otel.d/v1/metrics
+        receivers:
+          otlp:
+            protocols:
+              grpc:
+                endpoint: "0.0.0.0:4317"
+                tls:
+                  cert_file: /etc/netdata/otel-certs/tls.crt
+                  key_file: /etc/netdata/otel-certs/tls.key
         logs:
-          journal_dir: otel/v1
-          size_of_journal_file: "100MB"
-          number_of_journal_files: 10
-          size_of_journal_files: "1GB"
-          duration_of_journal_files: "7 days"
-          duration_of_journal_file: "2 hours"
-          store_otlp_json: false
+          retention:
+            default:
+              max_total_size: "5GB"
+        traces:
+          retention:
+            default:
+              max_total_size: "5GB"
 ```
 
 **4. Switch every client to TLS.** A TLS listener rejects plaintext connections, so any sender must
@@ -2402,8 +2411,8 @@ Apply the same change to any external OTLP client — Fluent Bit, Vector, or ano
 pointing at the `netdata-otel` service.
 
 > For production, replace the self-signed certificate with one issued by a trusted CA, give it a
-> `CN`/`SAN` that matches the `netdata-otel` service DNS name, and have clients trust that CA via
-> `tls_ca_cert_path` instead of skipping verification.
+> `CN`/`SAN` that matches the `netdata-otel` service DNS name, and have clients trust that CA (for
+> the `otel-collector` exporter, `tls.ca_file`) instead of skipping verification.
 
 ### Service discovery and supported services
 
