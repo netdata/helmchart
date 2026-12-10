@@ -2343,6 +2343,17 @@ option. If you already run a log pipeline (Fluent Bit, Vector, an existing Colle
 OTLP-capable agent), leave `otel-collector` disabled and point that pipeline's OTLP exporter at
 the `netdata-otel` service on port `4317` instead.
 
+> **Agent version**
+>
+> The default `netdataOpentelemetry.configs.otel.data` uses `receivers.otlp.protocols.grpc`, which
+> requires Netdata Agent v2.13.0 or newer. If you pin `image.tag` to an older Agent, replace the
+> entire block with configuration that version supports, such as `endpoint.path` on v2.12.3. If
+> the Agent rejects the file, the `otel` plugin fails to start and nothing listens on the OTLP
+> service port (`4317` by default). The pod can still report Ready. See
+> [UPGRADE.md](https://github.com/netdata/helmchart/blob/master/UPGRADE.md) for the key mapping and an
+> example override for v2.12.3. See the
+> [OpenTelemetry plugin reference](https://learn.netdata.cloud/docs/opentelemetry/opentelemetry-plugin-reference).
+
 **Log flow:**
 
 ```

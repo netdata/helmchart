@@ -1067,6 +1067,8 @@ netdataOpentelemetry:
     otel:
       enabled: true
       path: /etc/netdata/otel.yaml
+      # This data block requires Netdata Agent v2.13.0+. For an older image.tag, replace the entire
+      # block with configuration supported by that Agent, such as `endpoint.path` on v2.12.3.
       data: |
         receivers:
           otlp:
