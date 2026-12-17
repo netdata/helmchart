@@ -6,7 +6,7 @@ Netdata, full-stack observability: the AI SRE that learns your stack!
 
 ![Version: 3.7.185](https://img.shields.io/badge/Version-3.7.185-informational?style=flat-square)
 
-![AppVersion: v2.13.0](https://img.shields.io/badge/AppVersion-v2.13.0-informational?style=flat-square)
+![AppVersion: v2.13.1](https://img.shields.io/badge/AppVersion-v2.13.1-informational?style=flat-square)
 
 _Based on the work of varyumin (https://github.com/varyumin/netdata)_.
 
