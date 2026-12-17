@@ -22,7 +22,7 @@ maintainers:
   - name: Netdata Cloud SRE team
     email: cloud-sre@netdata.cloud
 icon: https://netdata.github.io/helmchart/logo.png
-appVersion: v2.13.0
+appVersion: v2.13.1
 dependencies:
   - name: opentelemetry-collector
     alias: otel-collector
