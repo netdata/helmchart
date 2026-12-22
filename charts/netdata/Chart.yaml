@@ -1,6 +1,6 @@
 apiVersion: v2
 name: netdata
-version: 3.7.185
+version: 3.7.186
 description: 'Netdata, full-stack observability: the AI SRE that learns your stack!'
 type: application
 keywords:
